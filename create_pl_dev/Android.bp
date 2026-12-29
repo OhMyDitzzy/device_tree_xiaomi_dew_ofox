@@ -12,6 +12,7 @@ cc_binary {
     recovery_available: true,
     static_libs: [
         "libdm",
+        "libext2_uuid",
     ],
     shared_libs: [
         "libbase",
