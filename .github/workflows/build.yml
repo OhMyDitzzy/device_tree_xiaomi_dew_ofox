@@ -65,10 +65,28 @@ jobs:
       - name: Build vendor_boot
         id: build
         run: |
-          cd "$ORANGEFOX_DIR"
-          source build/envsetup.sh
-          lunch twrp_dew-eng
-          mka -j2 adbd vendorbootimage 2>&1 | tee "$RUNNER_TEMP/orangefox-build.log"
+          {
+            cd "$ORANGEFOX_DIR"
+            echo "Initializing the OrangeFox build environment..."
+            # OrangeFox setup can return 1 from an optional file check.
+            set +e
+            source build/envsetup.sh
+            setup_status=$?
+            set -e
+            if (( setup_status > 1 )); then
+              echo "::error::envsetup.sh failed with status $setup_status."
+              exit "$setup_status"
+            fi
+            if ! declare -F lunch mka > /dev/null; then
+              echo "::error::envsetup.sh did not define the lunch and mka functions."
+              exit 1
+            fi
+
+            echo "Selecting twrp_dew-eng..."
+            lunch twrp_dew-eng || exit $?
+            echo "Building adbd and vendor_boot..."
+            mka -j2 adbd vendorbootimage
+          } 2>&1 | tee "$RUNNER_TEMP/orangefox-build.log"
 
       - name: Upload recovery artifacts
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
