@@ -1,0 +1,2 @@
+<!-- Recovery HALs are declared in manifest/*.xml. Use the Android 12L schema. -->
+<manifest version="4.0" type="device" />

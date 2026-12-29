@@ -1,0 +1,88 @@
+import /init.microtrust.rc
+import /init.vibrator.rc
+import /init.recovery.touch.rc
+import /init.recovery.thermal.rc
+
+on init
+    export LD_LIBRARY_PATH /system/lib64:/vendor/lib64:/vendor/lib64/hw:/system/lib64/hw
+
+on late-fs
+    # Wait for keymaster
+    exec_start wait_for_keymaster
+
+    # Mount RW partitions which need run fsck
+    mount_all /first_stage_ramdisk/fstab.mt6768 --late
+
+on property:ro.crypto.state=encrypted && property:ro.crypto.type=file
+    install_keyring
+
+# Beanpod needs dew's libc++ and libkeymaster_messages. Keep the recovery
+# libraries first for keystore2 and recovery by overriding only these services.
+service vendor.keymint-beanpod /vendor/bin/hw/android.hardware.security.keymint@3.0-service.beanpod
+    class early_hal
+    user root
+    group root
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper /vendor/bin/hw/android.hardware.gatekeeper-service.beanpod
+    class hal
+    user system
+    group system
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
+    disabled
+    seclabel u:r:recovery:s0
+
+# Recovery's credential check requests IGatekeeper over HIDL. Let
+# hwservicemanager start the bundled Beanpod adapter only on demand.
+service vendor.gatekeeper-hidl /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
+    interface android.hardware.gatekeeper@1.0::IGatekeeper default
+    class hal
+    user system
+    group system
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+on property:crypto.ready=1
+    start vendor.keymint-beanpod
+
+on property:servicemanager.ready=true
+    start vendor.keymint-beanpod
+    start vendor.gatekeeper
+
+on property:hwservicemanager.ready=true
+    start vendor.keymint-beanpod
+    start vendor.gatekeeper
+
+on property:ro.crypto.state=unsupported
+    stop vendor.gatekeeper-hidl
+    stop teei_daemon
+    stop vendor.keymint-beanpod
+    stop vendor.gatekeeper
+
+on property:ro.crypto.state=unencrypted
+    stop vendor.gatekeeper-hidl
+    stop teei_daemon
+    stop vendor.keymint-beanpod
+    stop vendor.gatekeeper
+
+on property:twrp.decrypt.done=true
+    stop vendor.gatekeeper-hidl
+    stop teei_daemon
+    stop vendor.keymint-beanpod
+    stop vendor.gatekeeper
+
+on property:crypto.ready=0
+    stop vendor.gatekeeper-hidl
+    stop teei_daemon
+    stop vendor.keymint-beanpod
+    stop vendor.gatekeeper
+
+on boot
+    start vendor.vibrator-default
+    start vendor.keymint-beanpod
+    start vendor.gatekeeper
+    start boot-hal-1-2
+    start health-hal-2-1

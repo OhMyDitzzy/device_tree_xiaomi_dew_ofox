@@ -3,6 +3,7 @@
 
 $(call inherit-product, device/xiaomi/dew/device.mk)
 $(call inherit-product, vendor/twrp/config/common.mk)
+$(call inherit-product, device/xiaomi/dew/fox_dew.mk)
 
 PRODUCT_DEVICE := dew
 PRODUCT_NAME := twrp_dew
