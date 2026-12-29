@@ -40,7 +40,7 @@ BOARD_TAGS_OFFSET := 0x0bc08000
 BOARD_DTB_OFFSET := 0x0bc08000
 BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2
 
-# The matching stock DTB will be added with the device blobs.
+# Stock dew DT table, kept in its original container format.
 TARGET_PREBUILT_DTB := $(DEVICE_PATH)/prebuilt/dtb.img
 BOARD_MKBOOTIMG_ARGS += \
     --dtb $(TARGET_PREBUILT_DTB) \
@@ -95,7 +95,7 @@ BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
 BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT :=
 
 # File-based encryption and metadata encryption.
-# Beanpod services still require the matching vendor blobs.
+# Beanpod services and their matching vendor libraries are in recovery/root.
 TW_INCLUDE_CRYPTO := true
 TW_INCLUDE_CRYPTO_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true

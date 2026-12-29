@@ -33,10 +33,14 @@ AB_OTA_PARTITIONS += \
     vendor_dlkm
 
 # Stock first-stage configuration is needed in both vendor ramdisk fragments.
-# Signed kernel modules will be added with the matching device blobs.
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/prebuilt/vendor_ramdisk/first_stage_ramdisk/fstab.mt6768:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.mt6768 \
     $(DEVICE_PATH)/prebuilt/vendor_ramdisk/first_stage_ramdisk/fstab.mt6768:$(TARGET_COPY_OUT_RECOVERY)/root/first_stage_ramdisk/fstab.mt6768
+
+# Install stock kernel modules and metadata unchanged into both fragments.
+PRODUCT_PACKAGES += \
+    dew_stock_vendor_ramdisk_modules \
+    dew_stock_recovery_modules
 
 # Use the platform A/B HAL; the old tree's MTK extension only handled UFS.
 PRODUCT_PACKAGES += \
