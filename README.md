@@ -30,7 +30,7 @@ Check an item only after it has been tested and confirmed working on the device.
 
 - [x] Recovery boots
 - [x] Display and touchscreen
-- [ ] Brightness control
+- [x] Brightness control
 - [ ] ADB connection and sideload
 - [ ] MTP file transfer
 - [ ] Internal storage access
@@ -42,5 +42,5 @@ Check an item only after it has been tested and confirmed working on the device.
 - [ ] Image flashing
 - [ ] microSD card access
 - [ ] USB OTG storage
-- [ ] Battery status and charging
-- [ ] Reboot to system, recovery, and bootloader
+- [x] Battery status and charging
+- [x] Reboot to system, recovery, and bootloader
