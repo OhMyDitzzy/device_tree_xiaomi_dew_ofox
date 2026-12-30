@@ -32,16 +32,16 @@ Check an item only after it has been tested and confirmed working on the device.
 - [x] Display and touchscreen
 - [x] Brightness control
 - [x] ADB connection and sideload
-- [ ] MTP file transfer
+- [x] MTP file transfer
 - [x] Internal storage access
 - [x] `/data` decryption
-- [ ] Wipe and format data
+- [x] Wipe and format data
 - [x] Backup and restore
 - [x] ZIP installation
 - [x] Image flashing
-- [ ] microSD card access
-- [ ] USB OTG storage
+- [x] microSD card access
+- [x] USB OTG storage
 - [x] Battery status and charging
 - [x] Screenshot
-- [ ] Flashlight
+- [x] Flashlight
 - [x] Reboot to system, recovery, and bootloader
