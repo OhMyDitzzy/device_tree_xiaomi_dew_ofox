@@ -28,8 +28,8 @@ Sources: [Redmi 15C](https://www.mi.com/global/product/redmi-15c/specs/) · [POC
 
 Check an item only after it has been tested and confirmed working on the device.
 
-- [ ] Recovery boots
-- [ ] Display and touchscreen
+- [x] Recovery boots
+- [x] Display and touchscreen
 - [ ] Brightness control
 - [ ] ADB connection and sideload
 - [ ] MTP file transfer
