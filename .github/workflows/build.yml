@@ -107,6 +107,16 @@ jobs:
           retention-days: 14
           path: ${{ env.ORANGEFOX_DIR }}/out/target/product/dew/vendor_boot.img
 
+      - name: Upload OrangeFox installer ZIP
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: orangefox-dew-installer-${{ inputs.firmware }}-${{ github.run_number }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          path: ${{ env.ORANGEFOX_DIR }}/out/target/product/dew/OrangeFox-*.zip
+
       - name: Send vendor_boot to Telegram
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
