@@ -12,12 +12,12 @@ LOCAL_MODULE_CLASS := ETC
 LOCAL_MULTILIB := first
 LOCAL_MODULE_TAGS := optional
 LOCAL_MODULE_STEM := $(notdir $(1))
-LOCAL_SRC_FILES := vendor_ramdisk/lib/modules/$(notdir $(1))
+LOCAL_SRC_FILES := $(patsubst $(LOCAL_PATH)/%,%,$(1))
 LOCAL_MODULE_PATH := $$(TARGET_VENDOR_RAMDISK_OUT)/lib/modules
 include $$(BUILD_PREBUILT)
 endef
 
-dew_stock_module_files := $(sort $(wildcard $(LOCAL_PATH)/vendor_ramdisk/lib/modules/*))
+dew_stock_module_files := $(sort $(wildcard $(DEW_VENDOR_RAMDISK_PATH)/lib/modules/*))
 
 $(foreach file,$(dew_stock_module_files), \
     $(eval $(call dew-stock-ramdisk-file,$(file))))

@@ -2,6 +2,15 @@ name: Build OrangeFox
 
 on:
   workflow_dispatch:
+    inputs:
+      firmware:
+        description: Installed stock firmware (use a matching kernel)
+        type: choice
+        required: true
+        default: hyperos4
+        options:
+          - hyperos4
+          - legacy
 
 permissions:
   contents: read
@@ -16,6 +25,7 @@ jobs:
         shell: bash
     env:
       FOX_BUILD_DEVICE: dew
+      DEW_FIRMWARE: ${{ inputs.firmware }}
       LC_ALL: C
 
     steps:
@@ -92,7 +102,7 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: orangefox-dew-${{ github.run_number }}-${{ github.run_attempt }}
+          name: orangefox-dew-${{ inputs.firmware }}-${{ github.run_number }}-${{ github.run_attempt }}
           if-no-files-found: error
           retention-days: 14
           path: ${{ env.ORANGEFOX_DIR }}/out/target/product/dew/vendor_boot.img
@@ -131,8 +141,8 @@ jobs:
             exit 0
           fi
 
-          printf -v caption 'OrangeFox | dew\nBranch: %s\nCommit: %.7s\nBuild: %s' \
-            "$GITHUB_REF_NAME" "$GITHUB_SHA" "$BUILD_URL"
+          printf -v caption 'OrangeFox | dew\nFirmware: %s\nBranch: %s\nCommit: %.7s\nBuild: %s' \
+            "$DEW_FIRMWARE" "$GITHUB_REF_NAME" "$GITHUB_SHA" "$BUILD_URL"
           response="$RUNNER_TEMP/telegram-response.json"
           if ! curl --fail --silent --connect-timeout 30 --max-time 300 \
             --form-string "chat_id=$CHAT_ID" \
@@ -153,7 +163,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: orangefox-dew-log-${{ github.run_number }}-${{ github.run_attempt }}
+          name: orangefox-dew-log-${{ inputs.firmware }}-${{ github.run_number }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/orangefox-build.log
           if-no-files-found: ignore
           retention-days: 7

@@ -24,9 +24,37 @@ RAM and storage configurations vary by region.
 
 Sources: [Redmi 15C](https://www.mi.com/global/product/redmi-15c/specs/) · [POCO C85](https://www.po.co/global/product/poco-c85/specs/).
 
+## Firmware profiles
+
+The default build targets HyperOS 4. Select the installed firmware in the
+GitHub Actions **Build OrangeFox** workflow, or export the profile before
+sourcing the build environment:
+
+```sh
+export FOX_BUILD_DEVICE=dew
+export DEW_FIRMWARE=hyperos4  # HyperOS 4; use legacy for HyperOS 2–3
+export OUT_DIR=out-$DEW_FIRMWARE
+source build/envsetup.sh
+lunch twrp_dew-eng
+mka adbd vendorbootimage
+```
+
+Use a separate, clean output directory for each profile. Reusing staged
+vendor ramdisk files can mix modules from different firmware versions.
+These images use the installed boot kernel, so choose the matching profile;
+one image does not automatically adapt to both kernel module sets.
+
+HyperOS 4 uses the first-stage modules, load lists, fstab and vendor command
+line from the supplied stock `OS4.0.8.0.XBNMIXM` image. The previous tree
+always bundled the older PLATFORM ramdisk, which Android also loads during
+normal boot. See [prebuilt/README.md](prebuilt/README.md) for provenance and
+validation limits.
+
 ## Recovery checklist
 
 Check an item only after it has been tested and confirmed working on the device.
+The existing checks describe the legacy firmware. HyperOS 4 boot and reboot
+behavior still needs device testing with the new profile.
 
 - [x] Recovery boots
 - [x] Display and touchscreen
