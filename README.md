@@ -24,37 +24,45 @@ RAM and storage configurations vary by region.
 
 Sources: [Redmi 15C](https://www.mi.com/global/product/redmi-15c/specs/) · [POCO C85](https://www.po.co/global/product/poco-c85/specs/).
 
-## Firmware profiles
+## Build and installation
 
-The default build targets HyperOS 4. Select the installed firmware in the
-GitHub Actions **Build OrangeFox** workflow, or export the profile before
-sourcing the build environment:
+The build produces an OrangeFox ZIP installer and a bootstrap
+`vendor_boot.img`. Run the GitHub Actions **Build OrangeFox** workflow, or
+build locally:
 
 ```sh
 export FOX_BUILD_DEVICE=dew
-export DEW_FIRMWARE=hyperos4  # HyperOS 4; use legacy for HyperOS 2–3
-export OUT_DIR=out-$DEW_FIRMWARE
 source build/envsetup.sh
 lunch twrp_dew-eng
 mka adbd vendorbootimage
 ```
 
-Use a separate, clean output directory for each profile. Reusing staged
-vendor ramdisk files can mix modules from different firmware versions.
-These images use the installed boot kernel, so choose the matching profile;
-one image does not automatically adapt to both kernel module sets.
+Use a clean output directory when updating from the previous firmware-profile
+builds so staged vendor ramdisk files are not reused.
 
-HyperOS 4 uses the first-stage modules, load lists, fstab and vendor command
-line from the supplied stock `OS4.0.8.0.XBNMIXM` image. The previous tree
-always bundled the older PLATFORM ramdisk, which Android also loads during
-normal boot. See [prebuilt/README.md](prebuilt/README.md) for provenance and
-validation limits.
+Install the OrangeFox ZIP from a working custom recovery. The installer
+replaces the RECOVERY fragment while retaining the installed ROM's PLATFORM
+fragment, DTB and vendor command line. Android boot and reboot on HyperOS 4
+have been confirmed working by the device tester with this installation method.
+
+If a full recovery image has already replaced the ROM's boot components,
+restore the stock `vendor_boot` from the exact installed ROM build to the
+active slot, then install the OrangeFox ZIP in the same recovery session
+before rebooting. The stock OrangeFox installer uses the active slot as its
+base and writes the resulting image to both slots; both slots must have
+compatible firmware.
+
+The standalone `.img` still contains the original kernel 6.6.89 PLATFORM
+modules. It can be used to enter recovery on compatible firmware; flashing
+it directly does not preserve HyperOS 4's Android boot components. See
+[prebuilt/README.md](prebuilt/README.md) for packaging details.
 
 ## Recovery checklist
 
 Check an item only after it has been tested and confirmed working on the device.
-The existing checks describe the legacy firmware. HyperOS 4 boot and reboot
-behavior still needs device testing with the new profile.
+The checklist records the existing device tests. HyperOS 4 Android boot and
+reboot have also been confirmed with the ZIP installer; other checks should
+be verified separately after changing firmware.
 
 - [x] Recovery boots
 - [x] Display and touchscreen

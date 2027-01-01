@@ -11,7 +11,6 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/compression.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_vendor_ramdisk.mk)
 
 DEVICE_PATH := device/xiaomi/dew
-include $(DEVICE_PATH)/prebuilt/firmware.mk
 
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 ENABLE_VIRTUAL_AB := true
@@ -35,8 +34,8 @@ AB_OTA_PARTITIONS += \
 
 # Stock first-stage configuration is needed in both vendor ramdisk fragments.
 PRODUCT_COPY_FILES += \
-    $(DEW_VENDOR_RAMDISK_PATH)/first_stage_ramdisk/fstab.mt6768:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.mt6768 \
-    $(DEW_VENDOR_RAMDISK_PATH)/first_stage_ramdisk/fstab.mt6768:$(TARGET_COPY_OUT_RECOVERY)/root/first_stage_ramdisk/fstab.mt6768
+    $(DEVICE_PATH)/prebuilt/vendor_ramdisk/first_stage_ramdisk/fstab.mt6768:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.mt6768 \
+    $(DEVICE_PATH)/prebuilt/vendor_ramdisk/first_stage_ramdisk/fstab.mt6768:$(TARGET_COPY_OUT_RECOVERY)/root/first_stage_ramdisk/fstab.mt6768
 
 # Recovery also loads the PLATFORM fragment; avoid duplicating its modules.
 PRODUCT_PACKAGES += \
